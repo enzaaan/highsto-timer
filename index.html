@@ -384,6 +384,46 @@
     header { padding: 11px 20px 0; }
     .center { padding-bottom: 72px; }
   }
+
+  /* ── Theme: 春華堂コラボ ── */
+  body.th-shunkado { background: #fff; color: #222; }
+  body.th-shunkado #bg-a, body.th-shunkado #bg-b, body.th-shunkado #ov { display: none; }
+  body.th-shunkado::before {
+    content: ''; position: fixed; inset: -40px; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, #d9dce2 2.2px, transparent 2.6px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 46%, transparent 38%, #000 88%);
+            mask-image: radial-gradient(ellipse at 50% 46%, transparent 38%, #000 88%);
+    animation: th-drift 18s linear infinite;
+  }
+  @keyframes th-drift { to { transform: translate(22px, 22px); } }
+  #collab { display: none; }
+  body.th-shunkado #collab {
+    display: flex; flex-direction: column; align-items: center;
+    margin-bottom: clamp(18px, 4vmin, 44px); user-select: none;
+  }
+  #collab .logos { display: flex; align-items: center; gap: clamp(18px, 4.2vmin, 56px); }
+  #collab .lg-hi { height: clamp(56px, 13vmin, 150px); }
+  #collab .lg-sh { height: clamp(26px, 6vmin, 70px); }
+  #collab .x { font-size: clamp(1.4rem, 5vmin, 3.4rem); font-weight: 300; color: #333; line-height: 1; }
+  #collab .rule { width: clamp(160px, 46vmin, 560px); height: 3px; background: #d7000f; border-radius: 2px; margin-top: clamp(12px, 2.6vmin, 28px); }
+  body.th-shunkado .logo-mark, body.th-shunkado .logo-sub { display: none; }
+  body.th-shunkado #ct, body.th-shunkado #cd { color: #333; text-shadow: none; }
+  body.th-shunkado #slbl { color: #777; text-shadow: none; }
+  body.th-shunkado #tdisp, body.th-shunkado #swdisp { color: #1d1d1d; text-shadow: none; }
+  body.th-shunkado #pbw { background: rgba(0,0,0,0.10); }
+  body.th-shunkado #pbf { background: #d7000f; }
+  body.th-shunkado .ibtn { background: rgba(0,0,0,0.06); border-color: rgba(0,0,0,0.14); color: #333; }
+  body.th-shunkado .ibtn:hover { background: rgba(0,0,0,0.12); }
+  body.th-shunkado #fs-back { background: rgba(0,0,0,0.08); color: #333; }
+  .bgsw.th-tile {
+    background: #fff url("assets/shunkado/history-logo.png") center 30% / 58% auto no-repeat;
+    position: relative;
+  }
+  .bgsw.th-tile::after {
+    content: ''; position: absolute; left: 18%; right: 18%; bottom: 16%; height: 18%;
+    background: url("assets/shunkado/shunkado-logo.png") center / contain no-repeat;
+  }
   </style>
 </head>
 <body>
@@ -523,6 +563,16 @@
 
   <div class="center">
 
+    <!-- Collaboration logos (春華堂コラボ theme only) -->
+    <div id="collab" aria-label="Hi!story × 春華堂">
+      <div class="logos">
+        <img class="lg-hi" src="assets/shunkado/history-logo.png" alt="Hi!story">
+        <span class="x">×</span>
+        <img class="lg-sh" src="assets/shunkado/shunkado-logo.png" alt="春華堂">
+      </div>
+      <div class="rule"></div>
+    </div>
+
     <!-- Timer view -->
     <div id="at">
       <div id="slbl" class="ui-hide">待機中</div>
@@ -558,7 +608,12 @@ const BGS = [
   { id:'b11', n:'新撰組',       s:'background/新撰組.webp'       },
   { id:'b12', n:'曹丕',         s:'background/曹丕.webp'         },
   { id:'b13', n:'武田上杉',    s:'background/武田上杉.webp'     },
+  { id:'shunkado', n:'春華堂コラボ', theme:'shunkado' },
 ];
+const imageBgs = () => BGS.filter(b => !b.theme);
+function applyTheme(b) {
+  document.body.classList.toggle('th-shunkado', b.theme === 'shunkado');
+}
 let bgLay = 'a';
 
 function buildPicker() {
@@ -567,7 +622,8 @@ function buildPicker() {
     const d = document.createElement('div');
     d.className = 'bgsw' + (b.id === S.bg ? ' on' : '');
     d.dataset.id = b.id;
-    d.style.backgroundImage = `url("${b.s}")`;
+    if (b.theme) d.classList.add('th-tile');
+    else d.style.backgroundImage = `url("${b.s}")`;
     d.title = b.n;
     d.onclick = () => { changeBg(b, true); resetIdle(); };
     list.appendChild(d);
@@ -575,9 +631,21 @@ function buildPicker() {
 }
 
 function changeBg(b, anim) {
+  const wasTheme = document.body.classList.contains('th-shunkado');
   S.bg = b.id;
+  applyTheme(b);
+  if (b.theme) {
+    document.querySelectorAll('.bgsw').forEach(d =>
+      d.classList.toggle('on', d.dataset.id === b.id));
+    save();
+    return;
+  }
+  if (wasTheme) anim = false;
   const url = `url("${b.s}")`;
   if (!anim) {
+    el('bg-b').style.opacity = '0';
+    el('bg-a').style.transition = 'none';
+    el('bg-a').style.opacity = '1';
     el('bg-a').style.backgroundImage = url;
     bgLay = 'a';
   } else {
@@ -897,7 +965,7 @@ function togglePanel(id) {
 let ssTid = null, ssQueue = [];
 
 function shuffleQueue(excludeId) {
-  const ids = BGS.map(b => b.id).filter(id => id !== excludeId);
+  const ids = imageBgs().map(b => b.id).filter(id => id !== excludeId);
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [ids[i], ids[j]] = [ids[j], ids[i]];
@@ -911,8 +979,9 @@ function ssNext() {
     const nextId = ssQueue.shift();
     changeBg(BGS.find(b => b.id === nextId), true);
   } else {
-    const idx = BGS.findIndex(b => b.id === S.bg);
-    changeBg(BGS[(idx + 1) % BGS.length], true);
+    const list = imageBgs();
+    const idx = list.findIndex(b => b.id === S.bg);
+    changeBg(list[(idx + 1) % list.length], true);
   }
 }
 
@@ -980,7 +1049,8 @@ function init() {
   load();
 
   const bg = BGS.find(b => b.id === S.bg) || BGS[0];
-  el('bg-a').style.backgroundImage = `url("${bg.s}")`;
+  applyTheme(bg);
+  if (!bg.theme) el('bg-a').style.backgroundImage = `url("${bg.s}")`;
 
   buildPicker();
 
