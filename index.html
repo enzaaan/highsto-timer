@@ -407,6 +407,22 @@
   #collab .lg-sh { height: clamp(26px, 6vmin, 70px); }
   #collab .x { font-size: clamp(1.4rem, 5vmin, 3.4rem); font-weight: 300; color: #333; line-height: 1; }
   #collab .rule { width: clamp(160px, 46vmin, 560px); height: 3px; background: #d7000f; border-radius: 2px; margin-top: clamp(12px, 2.6vmin, 28px); }
+  #collab .ev { display: flex; align-items: baseline; gap: 0.35em; margin-bottom: clamp(10px, 2.4vmin, 30px);
+    font-weight: 900; color: #1d1d1d; letter-spacing: 0.02em; line-height: 1; }
+  #collab .ev .no { font-size: clamp(1.2rem, 4.4vmin, 3.2rem); color: #d7000f; }
+  #collab .ev .nm { font-size: clamp(2.2rem, 9vmin, 6.6rem); }
+  #ieyasu { display: none; }
+  body.th-shunkado #ieyasu {
+    display: block; position: fixed; left: -2vw; bottom: 0; z-index: 0; pointer-events: none;
+    height: 92vh; width: auto; max-width: 46vw; object-fit: contain; object-position: left bottom;
+    animation: th-breathe 9s ease-in-out infinite;
+  }
+  @keyframes th-breathe { 50% { transform: translateY(-0.8vh); } }
+  body.th-shunkado .center { padding-left: 34vw; }
+  @media (max-aspect-ratio: 4/3) {
+    body.th-shunkado #ieyasu { height: 45vh; opacity: 0.35; }
+    body.th-shunkado .center { padding-left: 0; }
+  }
   body.th-shunkado .logo-mark, body.th-shunkado .logo-sub { display: none; }
   body.th-shunkado #ct, body.th-shunkado #cd { color: #333; text-shadow: none; }
   body.th-shunkado #slbl { color: #777; text-shadow: none; }
@@ -429,6 +445,7 @@
 <body>
 
 <div id="bg-a"></div>
+<img id="ieyasu" src="assets/shunkado/ieyasu.webp" alt="">
 <div id="bg-b"></div>
 <div id="ov"></div>
 <div id="flash"></div>
@@ -565,6 +582,7 @@
 
     <!-- Collaboration logos (春華堂コラボ theme only) -->
     <div id="collab" aria-label="Hi!story × 春華堂">
+      <div class="ev"><span class="no">第四回</span><span class="nm">浜松家康杯</span></div>
       <div class="logos">
         <img class="lg-hi" src="assets/shunkado/history-logo.png" alt="Hi!story">
         <span class="x">×</span>
